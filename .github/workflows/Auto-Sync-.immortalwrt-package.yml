@@ -45,7 +45,7 @@ jobs:
             "https://github.com/OppsError404/luci-app-dashboard.git|luci-app-dashboard"
             "https://github.com/timsaya/openwrt-bandix-plus.git|openwrt-bandix-plus"
             "https://github.com/sbitoh/luci-app-dailyreport.git|luci-app-dailyreport"
-            "https://github.com/zzsj0928/luci-theme-liquid.git|luci-theme-liquid"
+            "https://github.com/lucikap/luci-theme-frost.git|luci-theme-frost"
             "https://github.com/itsmaiGe/luci-theme-7dollar.git|luci-theme-7dollar"
             "https://github.com/kenzok8/openwrt-tower.git|openwrt-tower"
             "https://github.com/kenzok8/openwrt-honk.git|openwrt-honk"

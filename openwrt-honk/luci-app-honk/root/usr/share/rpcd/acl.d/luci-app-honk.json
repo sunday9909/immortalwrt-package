@@ -22,18 +22,6 @@
 				"/tmp/honk-backup.tar.gz": [
 					"read"
 				],
-				"/usr/share/v2ray/geoip.dat": [
-					"read"
-				],
-				"/usr/share/v2ray/geosite.dat": [
-					"read"
-				],
-				"/tmp/luci-app-honk.geoip.log": [
-					"read"
-				],
-				"/tmp/luci-app-honk.geosite.log": [
-					"read"
-				],
 				"/tmp/luci-app-honk.pkg-honk.log": [
 					"read"
 				],
@@ -47,6 +35,15 @@
 					"exec"
 				],
 				"/usr/share/luci-app-honk/refresh-index.sh": [
+					"exec"
+				],
+				"/usr/share/luci-app-honk/node-speedtest.uc": [
+					"exec"
+				],
+				"/usr/share/luci-app-honk/proxy-check.sh": [
+					"exec"
+				],
+				"/usr/share/luci-app-honk/sys-health.sh": [
 					"exec"
 				]
 			},
@@ -97,18 +94,6 @@
 				],
 				"/tmp/honk-v2-upload/import.dae": [
 					"write"
-				],
-				"/usr/share/luci-app-honk/update-geo.sh geoip": [
-					"exec"
-				],
-				"/usr/share/luci-app-honk/update-geo.sh geosite": [
-					"exec"
-				],
-				"/usr/share/luci-app-honk/geo-cron.sh enable": [
-					"exec"
-				],
-				"/usr/share/luci-app-honk/geo-cron.sh disable": [
-					"exec"
 				],
 				"/usr/share/luci-app-honk/update-pkg.sh honk": [
 					"exec"

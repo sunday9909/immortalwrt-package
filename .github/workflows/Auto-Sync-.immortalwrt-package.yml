@@ -49,6 +49,7 @@ jobs:
             "https://github.com/itsmaiGe/luci-theme-7dollar.git|luci-theme-7dollar"
             "https://github.com/kenzok8/openwrt-tower.git|openwrt-tower"
             "https://github.com/kenzok8/openwrt-honk.git|openwrt-honk"
+            "https://github.com/huladabang/luci-theme-maofan.git|luci-theme-maofan"
         )
 
         # 临时记录文件：用来追踪本次配置中所有合法的仓库大目录

@@ -57,7 +57,7 @@
 - 兼容包复用 LuCI 和 Doona，面板概览显示「Linux 6.6 实验版」；需要匹配的内核模块，以及内置或按 `uname -r` 精确匹配的外部 BTF。
 - 发布走独立的预发布 Release（tag 跟包版本走，形如 `linux66-2026.11.18.1`）与 `openwrt-feed/honk/24.10/<arch>/`，由聚合工作流统一生成并签名 opkg 索引；`linux66.yml` 每天自动跟上游分支，有新提交就构建并发布；手动触发要勾 `publish` 才发。
 - LuCI 一键升级只允许同通道，跨通道会被拒绝；两个通道的配置备份不能互导（恢复会报 `incompatible_core_version`），换通道请手工搬 `node {}` 块。
-- 已知限制：UDP 会话容量取决于文件描述符和内存预算（本地 `nofile=4096` 验证中上限约 168 个，满了会丢包，空闲回收后恢复）；内核不提供 kprobe BPF 时 UDP 内核路径观测会降级，外部 BTF 补不齐这一能力；AArch64 模拟环境的连续规则重载测试出现过短暂 UDP 丢包。
+- 已知限制：UDP 会话容量取决于文件描述符和内存预算（`nofile=4096` 时上限约 168 个，满了会丢包，空闲回收后恢复；现包内 `honk.init` 已把 nofile 抬到 65535，预算随之放大）；内核不提供 kprobe BPF 时 UDP 内核路径观测会降级，外部 BTF 补不齐这一能力；AArch64 模拟环境的连续规则重载测试出现过短暂 UDP 丢包。
 
 本地构建（Linux x86_64 构建机）：
 
@@ -101,9 +101,13 @@ wget -O - https://raw.githubusercontent.com/kenzok8/openwrt-honk/refs/heads/main
 wget -O - https://cdn.jsdelivr.net/gh/kenzok8/openwrt-honk@main/scripts/uninstall.sh | ash
 ```
 
-## 升级
+## 升级与软件源渠道
 
-两条路，选一条即可。
+| 渠道 | 地址 / 方式 | 适用场景 | 建议长期挂源 |
+| :--- | :--- | :--- | :---: |
+| **GitHub Release / 安装脚本** | `install.sh` | 首次安装、急用最新版本、不改系统软件源 | - |
+| **`honk` / `honkloom` 独立子源（推荐）** | `https://down.dllkids.xyz/openwrt-feed/honk/<25.12\|24.10>/<arch>/`<br>`https://down.dllkids.xyz/openwrt-feed/honkloom/<25.12\|24.10>/<arch>/` | 只更新 Honk 套件，不引入其他第三方包，使用统一公钥 `dllkids-feed.pub.pem` / `dllkids-feed.pub` 验签 | 是 |
+| **全量聚合源** | `openwrt-feed-setup.sh` | 一次性查找安装仓库合集中的其他插件 | 否（包数量多，可能覆盖官方源包版本） |
 
 **① 重跑安装脚本**（不用配软件源，最稳）
 
@@ -111,14 +115,24 @@ wget -O - https://cdn.jsdelivr.net/gh/kenzok8/openwrt-honk@main/scripts/uninstal
 wget -O - https://cdn.jsdelivr.net/gh/kenzok8/openwrt-honk@main/scripts/install.sh | ash
 ```
 
-**② 加软件源**，之后在 LuCI「服务 → Honk → 维护 → 软件包更新」里点升级
+**② 一键挂独立子源**（推荐长期自动更新：自动装公钥、识别 25.12/24.10 与架构并刷索引，不引入其他第三方包）
+
+```bash
+# 只挂 honk 独立子源
+wget -qO- https://down.dllkids.xyz/openwrt-feed/openwrt-feed-setup.sh | sh -s -- honk
+
+# 如同时使用 HonkLoom，一次挂齐 honk + honkloom 两个独立子源
+wget -qO- https://down.dllkids.xyz/openwrt-feed/openwrt-feed-setup.sh | sh -s -- honk honkloom
+```
+
+**③ 一键配置全量聚合源**（含其他仓库插件，适合临时装包）：
 
 ```bash
 wget -qO- https://down.dllkids.xyz/openwrt-feed/openwrt-feed-setup.sh | sh
 ```
 
-> 「软件包更新」卡片只查本机 apk/opkg 源，不查 GitHub。用安装脚本装的机器没有把 feed 写进源，卡片会一直显示「已是最新」；先跑上面这条软件源脚本（装公钥 + 写源 + 刷索引）卡片才有用。
-> 刚发布的版本要等 feed 同步过去才会进索引，急着升级直接重跑安装脚本。
+> 「软件包更新」卡片只查本机 apk/opkg 源，不查 GitHub。用安装脚本装的机器没有把 feed 写进源，卡片会一直显示「已是最新」；挂好独立子源或聚合源并刷索引后即可在线升级。
+> 刚发布的版本要等聚合工作流签名同步（约 2 分钟）才会进索引，急着升级直接重跑安装脚本。
 
 ## 使用
 

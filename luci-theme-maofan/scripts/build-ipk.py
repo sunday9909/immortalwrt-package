@@ -9,7 +9,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist'
 OUT.mkdir(exist_ok=True)
-VERSION = '1.2.0-r1'
+VERSION = '1.3.0-r1'
 BUILD_MTIME = int(time.time())
 
 DEPS = {
@@ -69,10 +69,14 @@ for pkg, deps in DEPS.items():
 		if not base.exists():
 			continue
 		for f in sorted(base.rglob('*')):
-			if f.is_file():
-				path = prefix + str(f.relative_to(base))
-				mode = 0o755 if is_executable(path) else 0o644
-				files.append(('./' + path, f.read_bytes(), mode))
+			if not f.is_file():
+				continue
+			rel = f.relative_to(base)
+			if any(part.startswith('.') for part in rel.parts):
+				continue
+			path = prefix + str(rel)
+			mode = 0o755 if is_executable(path) else 0o644
+			files.append(('./' + path, f.read_bytes(), mode))
 
 	control = (
 		f'Package: {pkg}\n'
@@ -88,7 +92,9 @@ for pkg, deps in DEPS.items():
 	post = '#!/bin/sh\n[ -n "${IPKG_INSTROOT:-}" ] && exit 0\n'
 	if pkg == 'luci-theme-maofan':
 		post += '/etc/uci-defaults/30-luci-theme-maofan\n'
-	post += 'rm -f /tmp/luci-indexcache.*\n'
+	post += 'rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache\n'
+	post += '[ -f /usr/lib/opkg/status ] && touch /usr/lib/opkg/status 2>/dev/null || true\n'
+	post += '[ -f /lib/apk/db/installed ] && touch /lib/apk/db/installed 2>/dev/null || true\n'
 	post += '/etc/init.d/rpcd reload >/dev/null 2>&1 || true\n'
 	if pkg == 'maofan-data':
 		post += '/etc/init.d/maofan-collector enable >/dev/null 2>&1 || true\n'
